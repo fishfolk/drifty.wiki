@@ -21,6 +21,13 @@ This will usually require some sort of state machine to determine if the AI is o
 
 Avoidance is still desirable, however. AI drivers should avoid direct contact with other karts as that can disrupt steering for both. Steering away from traps and track gimmicks also makes the AI seem more responsive, helping with the game's immersion and making it more fun.
 
+### Competing
+
+The AI should also know that it is _racing_ with the goal of getting to 1st place, and try to act as such. It should not use the brakes as its main form of collision avoidance as that can slow it down massively, and mostly rely on steering. If the AI driver is going faster than the driver in front of it, it should try to overtake from the inside.
+
+If the AI has an offensive item, it should use it when there's a reasonable chance of hitting another driver. If it has a defensive item, it might choose to wait to use it only when in danger. The AI should also consider different paths like shortcuts if it's too far behind or fighting for a higher ranking, especialy if it has a "boost" item in its possession.
+
+Of course, in an accessible party game like a kart racer the AI shouldn't always make the most optimal choices, and such "expert" behavior should be less frequent in easier difficulties. Making those kinds of decisions, though, shows the player they're not just pushovers and should be paid attention to.
 
 # Racing Paths
 
@@ -28,11 +35,28 @@ The simplest approach to racing AI is to define a "racing line" as a Path3D, and
 
 ![image](https://github.com/fishfolk/fish-kart/assets/74799857/5f412c1f-3f6e-4b9d-888c-bf0c62ef230f)
  
+In a serious racing game, this path should follow the actual [_racing line_](https://en.wikipedia.org/wiki/Racing_line), but in a kart game where drivers generally go slower and aren't as punished for bad racing lines, having the AI path start from the middle of the track is a safe option. There are still concerns to address while making that path, like aligning it to the terrain, shifting it away from corners with no railings, and starting sharp corners a bit earlier from the outside.
+
+![image](https://github.com/fishfolk/fish-kart/assets/74799857/94299871-520e-44da-b7ad-ad5f97f51964)
+
+_If you find the drivers will naturally understeer in a sharp corner, make the suggested path closer to the inside_
+
+One interesting evolution of this path concept is to make separate "center", "inside" and "outside" paths through the horizontal width of the track, and allow the AI drivers to switch between them. Different paths through the same roads make the drivers feel more natural and less on-rails, and also helps with programming racing situations like blocking and overtaking.
+
+Some tracks
+
+# Navigation
+
+### Intersections
+
+Paths might struggle with this too, but pathfinding algorithms struggle with this problem a lot: If the track intersects itself, or gets close to doing it (like two-lane straights, or overpasses/underpasses, loops), pathfinding will either think the target position is on the other side of the intersection, or keep switching between the two. As such, you need some way to separate those sections of the track so that the AI can't pathfind from one to the other.
+
+One solution in Godot (that we're yet to investigate) is to split the track in a few Navigation Layers (e.g. one layer per different elevation) and use trigger zones to change which layer the navigation agent should pathfind to. This could also be an apt solution for split pathways.
 
 # Todo
 
 write about navigation and pathfinding.
-write about driver and obstacle avoidance.
+write about implementation of driver and obstacle avoidance.
 write about rubberbanding.
 
 # Bibliography
