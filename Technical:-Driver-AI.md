@@ -29,11 +29,11 @@ If the AI has an offensive item, it should use it when there's a reasonable chan
 
 Of course, in an accessible party game like a kart racer the AI shouldn't always make the most optimal choices, and such "expert" behavior should be less frequent in easier difficulties. Making those kinds of decisions, though, shows the player they're not just pushovers and should be paid attention to.
 
+There is also room for adding "rubberbanding", which might need a section on its own, but essentially, make the lead drivers a bit slower and the bottom rank drivers a bit faster as to not spread the track too thin and force more opportunities for overtake and item usage between the player and the AI.
+
 # Racing Paths
 
 The simplest approach to racing AI is to define a "racing line" as a Path3D, and have AI drivers follow that path. Worst case scenario, drivers can be programmed to follow the path exactly, as if "on-rails", which could be acceptable for a 90's shovelware game but that's it. We can do better and use these paths for guiding _steering_, which still lets AI react to being thrown off its path.
-
-![image](https://github.com/fishfolk/fish-kart/assets/74799857/5f412c1f-3f6e-4b9d-888c-bf0c62ef230f)
  
 In a serious racing game, this path should follow the actual [_racing line_](https://en.wikipedia.org/wiki/Racing_line), but in a kart game where drivers generally go slower and aren't as punished for bad racing lines, having the AI path start from the middle of the track is a safe option. There are still concerns to address while making that path, like aligning it to the terrain, shifting it away from corners with no railings, and starting sharp corners a bit earlier from the outside.
 
@@ -43,28 +43,49 @@ _If you find the drivers will naturally understeer in a sharp corner, make the s
 
 One interesting evolution of this path concept is to make separate "center", "inside" and "outside" paths through the horizontal width of the track, and allow the AI drivers to switch between them. Different paths through the same roads make the drivers feel more natural and less on-rails, and also helps with programming racing situations like blocking and overtaking.
 
-Some tracks
+As for actually following the track, first calculate the path's closest point to the vehicle, then calculate a few units ahead of that as your target. Now that the car has a forward reference, vector math can help the car steer left or right if not looking towards the point. I'd also suggest applying the brakes if the target point is too far to one side, to make sharper turns.
+
+Some games even use two target points (I've seen the technique called "rabbit and hound"), with one target closer and one far ahead, and the difference in heading direction between the two (dot product of directions) indicates how tight the corners are.
 
 # Navigation
 
+What happens when an AI-controlled vehicle gets sent off the track by either player action or random chance? Some games use standard Navigation Agents to let cars find their way back to the track, avoiding off-track obstacles and track limits. The current Godot prototype uses Godot's navigation for the whole driving experience for now.
+
+### Pathfinding Algorithms
+
+Godot's Navigation Agents can only use A-star pathfinding. It's a lightweight algorithm, but a major limitation is that it doesn't take in consideration how a vehicle steers and assumes the agent can rotate in place instantly. There are patches that can be added onto such pathfinding, like calculating a turning radius and steering in reverse if needed.
+
+However, if the team has enough resources and targets high performance platforms, Hybrid star pathfinding [5] can be used. I wouldn't suggest simulating hybrid star for very long distances though.
+
 ### Intersections
 
-Paths might struggle with this too, but pathfinding algorithms struggle with this problem a lot: If the track intersects itself, or gets close to doing it (like two-lane straights, or overpasses/underpasses, loops), pathfinding will either think the target position is on the other side of the intersection, or keep switching between the two. As such, you need some way to separate those sections of the track so that the AI can't pathfind from one to the other.
+Racing path implementations might struggle with this too, but pathfinding algorithms especially suffer from this problem a lot: If the track intersects itself, or gets close to doing it (like two-lane straights, or overpasses/underpasses, loops), pathfinding will either think the target position is on the other side of the intersection, or keep switching between the two. As such, you need some way to separate those sections of the track so that the AI can't pathfind from one to the other.
 
 One solution in Godot (that we're yet to investigate) is to split the track in a few Navigation Layers (e.g. one layer per different elevation) and use trigger zones to change which layer the navigation agent should pathfind to. This could also be an apt solution for split pathways.
 
+# Obstacle Avoidance
+
+If the obstacles are big enough, like gates, doors and track harzards, pathfinding can be used to avoid them, with an optional "driving cautiously" state where the AI driver applies the brakes a bit for higher responsiveness.
+
+If the obstacles are small, like other racers or "landmine" items, simple steering behaviors can be applied.
+
 # Todo
 
-write about navigation and pathfinding.
 write about implementation of driver and obstacle avoidance.
 write about rubberbanding.
+write about KartInput and SimpleAIKartInput as on the current build
+
+
+
 
 # Bibliography
 
-https://youtu.be/SKXqWcaoTGE?si=8yV8Q9nSEjdV45vU&t=1209
+[1] https://youtu.be/SKXqWcaoTGE?si=8yV8Q9nSEjdV45vU&t=1209
 
-https://www.youtube.com/watch?v=-juhGgA076E
+[2] https://www.youtube.com/watch?v=-juhGgA076E
 
-https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter38_An_Architecture_Overview_for_AI_in_Racing_Games.pdf
+[3] https://www.gameaipro.com/GameAIPro/GameAIPro_Chapter38_An_Architecture_Overview_for_AI_in_Racing_Games.pdf
 
-https://youtu.be/4bOsJSRk0i8?si=Ph3lsLsoJzV80JMv
+[4] https://youtu.be/4bOsJSRk0i8?si=Ph3lsLsoJzV80JMv
+
+[5] https://blog.habrador.com/2015/11/explaining-hybrid-star-pathfinding.html
