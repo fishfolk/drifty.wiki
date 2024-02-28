@@ -9,11 +9,15 @@ As a developer, your priorities for this system should be, in order:
 
 ### Driving
 
-todo
+The AI should be able to know where it is, where it should go, and what inputs it needs to get there. In a racing game, it should always be looking ahead and targeting the next track section. If that section is to the left it should turn left, and if it's to the right it should turn right. If the AI sees it's driving in reverse it should turn 180 degrees and continue.
+
+As most vehicles in racing games have a "turn radius", or how sharp of a corner they can make at a certain speed, the AI also needs to know how sharp any incoming turn is and apply brakes as necessary.
+
+It's also desirable for the driver to additionally avoid unfavorable positions like driving too close to a wall, or driving over rough terrain. Separate sensors can be used for each requirement.
 
 ### Driving with Obstacles
 
-Obstacles here have a particular meaning: anything that's dynamic, not static. This may include other racers, or items, or moving sections of the track like drawbridges, gates and moving platforms. 
+Obstacles here have a particular meaning: anything that's dynamic, not static. This may include other racers, or items, or moving sections of the track like drawbridges, gates and moving platforms. Of course, everything that's static can be easily accounted for by fine-tuning the AI or racing paths during development.
 
 This doesn't require obstacle avoidance, _per se_; as a player, you don't want CPU controlled opponents that can perfectly dodge all your tools. The goal here is to make the AI able to recover itself after such events and get back to racing. It can't get stuck after running over an e.g. oil spill, or not be able to drive on a moving platform as it's not in the navigation mesh.
 
@@ -61,13 +65,24 @@ However, if the team has enough resources and targets high performance platforms
 
 Racing path implementations might struggle with this too, but pathfinding algorithms especially suffer from this problem a lot: If the track intersects itself, or gets close to doing it (like two-lane straights, or overpasses/underpasses, loops), pathfinding will either think the target position is on the other side of the intersection, or keep switching between the two. As such, you need some way to separate those sections of the track so that the AI can't pathfind from one to the other.
 
-One solution in Godot (that we're yet to investigate) is to split the track in a few Navigation Layers (e.g. one layer per different elevation) and use trigger zones to change which layer the navigation agent should pathfind to. This could also be an apt solution for split pathways.
+One solution in Godot (that we're yet to investigate) is to split the track in a few Navigation Layers (e.g. one layer per different elevation) and use trigger zones (in Godot, Area3D nodes) to change which layer the navigation agent should pathfind to. This could also be an apt solution for split pathways.
 
 # Obstacle Avoidance
 
 If the obstacles are big enough, like gates, doors and track harzards, pathfinding can be used to avoid them, with an optional "driving cautiously" state where the AI driver applies the brakes a bit for higher responsiveness.
 
 If the obstacles are small, like other racers or "landmine" items, simple steering behaviors can be applied.
+
+# State Machines
+
+Directly following hardcoded racing paths or using navigation agents may not be ideal 100% of the time, as each method has its weaknesses. We may also want special behaviors depending on the game state, like driving more or less aggressively or reacting to certain items. For that, our AI implementation can use State Machines [3].
+
+The most trivial example for driving would be a simple 2-state system including Follow Path and Find Path states. If the driver is on rough terrain, in reverse, or very far from the closest path point, Find Path will use navigation to find its way back on the road. If the driver is close enough to the racing line, Follow Path will make it tightly follow the racing line.
+
+If we have a kart racer like Mario Kart, we can also use State Machines to induce smarter item use. If the AI is in the lead, it should be in a Defensive state and instead of spamming items it should wait for the right time to use them (in Mario Kart it may keep holding the item button to defend with shells, in Blur it may actively try to get Shield or Repair powerups). If the AI is behind another kart, it could enter an Overtake state and start attempting overtakes by steering a bit to the left or right of that kart, and saving boost items for the moment the overtake happens if available.
+
+
+
 
 # Todo
 
