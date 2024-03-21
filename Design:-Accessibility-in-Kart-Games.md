@@ -8,8 +8,13 @@ Mario Kart 8 has only a handful of required inputs to play: Steer, Accelerate, B
 2. The game can add repeated/redundant bindings to bigger controlers like a standard Nintendo Switch Pro Controller (so, drift is both right shoulder and right trigger, etc). There's a bigger chance a broken controller can still play the game, and people can choose which of the redundant bindings they find more comfortable to use for whatever reason.
 
 ### Auto Accelerate / Steering Assist
-One of the most common control accessibility features in games is probably the "hold or toggle" setting for a given action. Games may require the player to hold a certain button for extended periods of time, and while it's easy to see how that could be straining to players' hands, some may have actual limitations preventing them from holding buttons down for too long. For that reason, some games give you the option to press that action once to set it as held, and press it again to set it as released, "toggling" it on or off.
+One of the most common control accessibility features in games is probably the "hold or toggle" setting for a given action [1]. Games may require the player to hold a certain button for extended periods of time, and while it's easy to see how that could be straining to players' hands, some may have actual limitations preventing them from holding buttons down for too long. For that reason, some games give you the option to press that action once to set it as held, and press it again to set it as released, "toggling" it on or off.
 
 Mario Kart 8 Deluxe doesn't require precise throttle control like racing simulators so it's very common that players spend the entire race holding the A button. For the above reasons, it could quickly get tiresome to hold what's essentially a non-choice, and that's why being able to toggle Auto Accelerate in the pause menu is great. It also helps younger players better focus on just the steering and item usage as that might already be too overwhelming.
 
 As for Steering Assist, it wants to help players who don't know enough about cornering, don't quite have the finesse / coordination to steer the kart using the joystick or motion controls, and can't get out of off-road. In summary, the toggle makes your kart collide with invisible walls at the edges of the drivable road so that you don't go off-road, while preserving most of your speed in these collisions. It also just slightly steers you away from the outer edge of a corner, without straight up driving for you. With so many game engines offering some sort of collision layer system, although hard to implement, it is certainly possible, and very welcome!
+
+
+
+# References
+[1] - https://www.youtube.com/watch?v=a-OL5-r1ONA
