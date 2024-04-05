@@ -67,6 +67,8 @@ Racing path implementations might struggle with this too, but pathfinding algori
 
 One solution in Godot (that we're yet to investigate) is to split the track in a few Navigation Layers (e.g. one layer per different elevation) and use trigger zones (in Godot, Area3D nodes) to change which layer the navigation agent should pathfind to. This could also be an apt solution for split pathways.
 
+The video in [6] showcases an implementation of waypoint paths with branches where AI agents can break off into different paths.
+
 # Obstacle Avoidance
 
 If the obstacles are big enough, like gates, doors and track harzards, pathfinding can be used to avoid them, with an optional "driving cautiously" state where the AI driver applies the brakes a bit for higher responsiveness.
@@ -104,3 +106,5 @@ write about KartInput and SimpleAIKartInput as on the current build
 [4] https://youtu.be/4bOsJSRk0i8?si=Ph3lsLsoJzV80JMv
 
 [5] https://blog.habrador.com/2015/11/explaining-hybrid-star-pathfinding.html
+
+[6] https://www.youtube.com/watch?v=MXCZ-n5VyJc
